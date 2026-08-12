@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQLMap Command Builder — Interactive SQLMap Generator</title>
+<meta name="description" content="Build a sqlmap command by picking target, detection level/risk, techniques, enumeration and evasion options — each flag explained live in English and Turkish. Runs entirely in your browser.">
+<link rel="canonical" href="https://tagmachan.com/sqlmap-command-builder.tagox">
+<style>
+  :root { --accent: #f43f5e; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #040404; color: #e6edf3;
+    font-family: 'Ubuntu Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  .sa-bar {
+    display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    padding: 0.7rem 1rem; border-bottom: 1px solid #1e1e1e; background: #0b0e13;
+  }
+  .sa-bar .sa-title { font-weight: 700; color: #f0f0f0; display: flex; align-items: center; gap: 0.5rem; }
+  .sa-bar .sa-spacer { flex: 1; }
+  .sa-bar a.sa-demo {
+    text-decoration: none; font-size: 0.8rem; font-weight: 600;
+    border: 1px solid #30363d; border-radius: 6px; padding: 4px 12px; color: var(--accent);
+  }
+  .sa-bar a.sa-demo:hover { border-color: var(--accent); }
+  .sa-lang { display: flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; color: #8b949e; }
+  .sa-lang input { display: none; }
+  .sa-lang label { cursor: pointer; width: 40px; height: 20px; border-radius: 999px; background: #30363d; position: relative; transition: background 0.2s; }
+  .sa-lang label::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #e6edf3; transition: transform 0.2s; }
+  .sa-lang input:checked + label { background: var(--accent); }
+  .sa-lang input:checked + label::after { transform: translateX(20px); }
+  body:not(.lang-tr) .lang-tr { display: none !important; }
+  body.lang-tr .lang-en { display: none !important; }
+  .sa-foot { text-align: center; padding: 1.5rem 1rem 2rem; color: #555; font-size: 0.78rem; }
+  .sa-foot a { color: #8b949e; text-decoration: none; }
+  .sa-foot a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="sa-bar">
+    <span class="sa-title">💉 SQLMap Command Builder</span>
+    <span class="sa-spacer"></span>
+    <a class="sa-demo" href="https://tagmachan.com/sqlmap-command-builder.tagox" target="_blank" rel="noopener"><span class="lang-en">Live version ↗</span><span class="lang-tr">Canlı sürüm ↗</span></a>
+    <span class="sa-lang">
+      <span>EN</span>
+      <input type="checkbox" id="lang-toggle-checkbox">
+      <label for="lang-toggle-checkbox" aria-label="Toggle language"></label>
+      <span>TR</span>
+    </span>
+  </div>
+
+  <main id="main">
+    <section class="section section-show" style="padding-top: 3rem; padding-bottom: 4rem;">
+      <div class="container">
+
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+          <span style="display: inline-block; background: rgba(56,189,248,0.12); color: #38bdf8; border: 1px solid rgba(56,189,248,0.25); border-radius: 6px; padding: 4px 14px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 1rem;" data-lang-tr="Araç">Tool</span>
+          <h1 style="font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; color: #f8f8f8; margin-bottom: 1rem; font-family: 'Ubuntu Mono', monospace;">SQLMap Command Builder</h1>
+          <p style="color: #a0a0a0; font-size: 1rem; max-width: 640px; margin: 0 auto;">
+            <span class="lang-en">Pick your options and get a ready-to-run sqlmap command — with a live explanation of every flag so you understand exactly what each one does.</span><span class="lang-tr" style="display:none">Seçeneklerini seçin ve çalıştırmaya hazır bir sqlmap komutu alın — her bayrağın tam olarak ne yaptığını anlamanız için anlık açıklamayla birlikte.</span>
+          </p>
+        </div>
+
+        <div class="cb-root">
+          <span id="cb-cmd" data-base="sqlmap" hidden></span>
+
+          <div class="cb-outbar">
+            <div class="cb-outbar-head">
+              <span class="cb-outlabel" data-lang-tr="Oluşturulan komut">Generated command</span>
+              <button type="button" class="cb-copy" data-lang-tr="Kopyala">Copy</button>
+            </div>
+            <code id="cb-output" class="cb-output"></code>
+          </div>
+
+          <div id="cb-explain" class="cb-explain"></div>
+
+          <div class="cb-groups">
+
+            <div class="cb-group">
+              <h3 data-lang-tr="Hedef">Target</h3>
+              <div class="cb-field">
+                <label data-lang-tr="Hedef URL (-u)">Target URL (-u)</label>
+                <input id="cb-target" data-cb="text" data-flag="-u " data-quote="1" data-pos="start" value="http://site.com/page.php?id=1"
+                       data-exp-en="-u: The target URL with an injectable parameter (e.g. ?id=1). Wrap it in quotes so the shell keeps it intact."
+                       data-exp-tr="-u: Enjekte edilebilir bir parametre içeren hedef URL (ör. ?id=1). Shell'in bozmaması için tırnak içine alınır.">
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="POST verisi (--data)">POST data (--data)</label>
+                <input data-cb="text" data-flag="--data " data-quote="1" placeholder="id=1&amp;name=x"
+                       data-exp-en="--data: Send these parameters via POST (and test them for injection) instead of the URL query string."
+                       data-exp-tr="--data: Bu parametreleri URL query string yerine POST ile gönder (ve enjeksiyon için test et).">
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Cookie (--cookie)">Cookie (--cookie)</label>
+                <input data-cb="text" data-flag="--cookie " data-quote="1" placeholder="PHPSESSID=abc; auth=1"
+                       data-exp-en="--cookie: Send this Cookie header — needed to test authenticated pages (and its values can be injectable too)."
+                       data-exp-tr="--cookie: Bu Cookie başlığını gönder — kimlik doğrulamalı sayfaları test etmek için gerekir (değerleri de enjekte edilebilir).">
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Test parametresi (-p)">Test parameter (-p)</label>
+                <input data-cb="text" data-flag="-p " placeholder="id"
+                       data-exp-en="-p: Only test this specific parameter instead of all of them — much faster when you know the target."
+                       data-exp-tr="-p: Hepsi yerine yalnızca bu parametreyi test et — hedefi biliyorsanız çok daha hızlı.">
+              </div>
+            </div>
+
+            <div class="cb-group">
+              <h3 data-lang-tr="Tespit">Detection</h3>
+              <div class="cb-field">
+                <label data-lang-tr="Level (test derinliği)">Level (test depth)</label>
+                <select class="cb-select" data-cb="select">
+                  <option value="" data-exp-en="" data-exp-tr="">Level 1 (default)</option>
+                  <option value="--level=2" data-exp-en="--level=2: Also test HTTP Cookie values." data-exp-tr="--level=2: HTTP Cookie değerlerini de test et.">--level=2</option>
+                  <option value="--level=3" data-exp-en="--level=3: Also test User-Agent and Referer headers." data-exp-tr="--level=3: User-Agent ve Referer başlıklarını da test et.">--level=3</option>
+                  <option value="--level=5" data-exp-en="--level=5: Test everything (all headers/params) with the widest payload set. Slowest." data-exp-tr="--level=5: Her şeyi test et (tüm başlıklar/parametreler), en geniş payload setiyle. En yavaşı.">--level=5</option>
+                </select>
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Risk (payload agresifliği)">Risk (payload aggressiveness)</label>
+                <select class="cb-select" data-cb="select">
+                  <option value="" data-exp-en="" data-exp-tr="">Risk 1 (default)</option>
+                  <option value="--risk=2" data-exp-en="--risk=2: Add heavy time-based payloads (more effective, slightly riskier)." data-exp-tr="--risk=2: Ağır zaman-tabanlı payload'lar ekle (daha etkili, biraz daha riskli).">--risk=2</option>
+                  <option value="--risk=3" data-exp-en="--risk=3: Add OR-based payloads — can UPDATE rows on some queries, so use with care." data-exp-tr="--risk=3: OR-tabanlı payload'lar ekle — bazı sorgularda satır GÜNCELLEYEBİLİR, dikkatli kullanın.">--risk=3</option>
+                </select>
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Teknik (--technique)">Technique (--technique)</label>
+                <select class="cb-select" data-cb="select">
+                  <option value="" data-exp-en="" data-exp-tr="">All (BEUSTQ)</option>
+                  <option value="--technique=B" data-exp-en="--technique=B: Boolean-based blind only." data-exp-tr="--technique=B: Yalnızca Boolean-tabanlı blind.">Boolean (B)</option>
+                  <option value="--technique=E" data-exp-en="--technique=E: Error-based only — fast when the app leaks DB errors." data-exp-tr="--technique=E: Yalnızca Error-tabanlı — uygulama DB hatalarını sızdırıyorsa hızlıdır.">Error (E)</option>
+                  <option value="--technique=U" data-exp-en="--technique=U: UNION query-based only." data-exp-tr="--technique=U: Yalnızca UNION sorgu-tabanlı.">Union (U)</option>
+                  <option value="--technique=T" data-exp-en="--technique=T: Time-based blind only — for fully blind targets." data-exp-tr="--technique=T: Yalnızca Time-tabanlı blind — tamamen kör hedefler için.">Time (T)</option>
+                </select>
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Veritabanı (--dbms)">Force DBMS (--dbms)</label>
+                <select class="cb-select" data-cb="select">
+                  <option value="" data-exp-en="" data-exp-tr="">Auto-detect</option>
+                  <option value="--dbms=mysql" data-exp-en="--dbms=mysql: Skip detection and assume MySQL — faster and fewer requests." data-exp-tr="--dbms=mysql: Tespiti atla ve MySQL varsay — daha hızlı, daha az istek.">MySQL</option>
+                  <option value="--dbms=mssql" data-exp-en="--dbms=mssql: Assume Microsoft SQL Server." data-exp-tr="--dbms=mssql: Microsoft SQL Server varsay.">MSSQL</option>
+                  <option value="--dbms=postgresql" data-exp-en="--dbms=postgresql: Assume PostgreSQL." data-exp-tr="--dbms=postgresql: PostgreSQL varsay.">PostgreSQL</option>
+                  <option value="--dbms=oracle" data-exp-en="--dbms=oracle: Assume Oracle." data-exp-tr="--dbms=oracle: Oracle varsay.">Oracle</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="cb-group">
+              <h3 data-lang-tr="Enumerasyon">Enumeration</h3>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--dbs"
+                     data-exp-en="--dbs: List all databases on the server."
+                     data-exp-tr="--dbs: Sunucudaki tüm veritabanlarını listele."> <span><code>--dbs</code></span></label>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--tables"
+                     data-exp-en="--tables: List tables (of the chosen database, or all)."
+                     data-exp-tr="--tables: Tabloları listele (seçili veritabanının veya tümünün)."> <span><code>--tables</code></span></label>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--columns"
+                     data-exp-en="--columns: List the columns of the chosen table."
+                     data-exp-tr="--columns: Seçili tablonun sütunlarını listele."> <span><code>--columns</code></span></label>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--dump"
+                     data-exp-en="--dump: Extract (dump) the data of the selected table/columns."
+                     data-exp-tr="--dump: Seçili tablonun/sütunların verisini çıkar (dump et)."> <span><code>--dump</code></span></label>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--current-user"
+                     data-exp-en="--current-user: Retrieve the DBMS user the app connects as."
+                     data-exp-tr="--current-user: Uygulamanın bağlandığı DBMS kullanıcısını al."> <span><code>--current-user</code></span></label>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--passwords"
+                     data-exp-en="--passwords: Enumerate and try to crack DBMS user password hashes."
+                     data-exp-tr="--passwords: DBMS kullanıcı parola hash'lerini listele ve kırmayı dene."> <span><code>--passwords</code></span></label>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--is-dba"
+                     data-exp-en="--is-dba: Check whether the current DB user is a database administrator."
+                     data-exp-tr="--is-dba: Mevcut DB kullanıcısının veritabanı yöneticisi olup olmadığını kontrol et."> <span><code>--is-dba</code></span></label>
+            </div>
+
+            <div class="cb-group">
+              <h3 data-lang-tr="Kapsam">Scope</h3>
+              <div class="cb-field">
+                <label data-lang-tr="Veritabanı (-D)">Database (-D)</label>
+                <input data-cb="text" data-flag="-D " placeholder="appdb"
+                       data-exp-en="-D: Focus enumeration on this database."
+                       data-exp-tr="-D: Enumerasyonu bu veritabanına odakla.">
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Tablo (-T)">Table (-T)</label>
+                <input data-cb="text" data-flag="-T " placeholder="users"
+                       data-exp-en="-T: Focus on this table (pair with --columns or --dump)."
+                       data-exp-tr="-T: Bu tabloya odaklan (--columns veya --dump ile birlikte).">
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Sütunlar (-C)">Columns (-C)</label>
+                <input data-cb="text" data-flag="-C " placeholder="username,password"
+                       data-exp-en="-C: Only these columns when dumping — avoids pulling the whole table."
+                       data-exp-tr="-C: Dump ederken yalnızca bu sütunlar — tüm tabloyu çekmekten kaçınır.">
+              </div>
+            </div>
+
+            <div class="cb-group">
+              <h3 data-lang-tr="Genel ve Atlatma">General &amp; Evasion</h3>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--batch" checked
+                     data-exp-en="--batch: Never prompt — accept all default answers. Essential for unattended runs."
+                     data-exp-tr="--batch: Hiç soru sorma — tüm varsayılan yanıtları kabul et. Gözetimsiz çalıştırmalar için şarttır."> <span><code>--batch</code></span></label>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--random-agent"
+                     data-exp-en="--random-agent: Use a random real browser User-Agent to blend in / avoid trivial UA blocks."
+                     data-exp-tr="--random-agent: Rastgele gerçek bir tarayıcı User-Agent kullan — göze batmamak / basit UA engellerini aşmak için."> <span><code>--random-agent</code></span></label>
+              <label class="cb-opt"><input type="checkbox" data-cb="check" value="--tor"
+                     data-exp-en="--tor: Route traffic through the Tor network to anonymise the source."
+                     data-exp-tr="--tor: Trafiği Tor ağı üzerinden yönlendirerek kaynağı anonimleştir."> <span><code>--tor</code></span></label>
+              <div class="cb-field">
+                <label data-lang-tr="Threads">Threads</label>
+                <select class="cb-select" data-cb="select">
+                  <option value="" data-exp-en="" data-exp-tr="">1 (default)</option>
+                  <option value="--threads=5" data-exp-en="--threads=5: Run 5 concurrent requests to speed things up." data-exp-tr="--threads=5: İşi hızlandırmak için 5 eşzamanlı istek çalıştır.">--threads=5</option>
+                  <option value="--threads=10" data-exp-en="--threads=10: 10 concurrent requests — faster, but harder on the target." data-exp-tr="--threads=10: 10 eşzamanlı istek — daha hızlı, ama hedefe daha ağır.">--threads=10</option>
+                </select>
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Tamper script (--tamper)">Tamper script (--tamper)</label>
+                <input data-cb="text" data-flag="--tamper=" placeholder="space2comment,between"
+                       data-exp-en="--tamper: Apply payload-mangling scripts to evade WAFs/filters (e.g. space2comment)."
+                       data-exp-tr="--tamper: WAF/filtreleri atlatmak için payload'ı değiştiren scriptler uygula (ör. space2comment).">
+              </div>
+              <div class="cb-field">
+                <label data-lang-tr="Proxy (--proxy)">Proxy (--proxy)</label>
+                <input data-cb="text" data-flag="--proxy " placeholder="http://127.0.0.1:8080"
+                       data-exp-en="--proxy: Route requests through a proxy (e.g. Burp) to inspect/log them."
+                       data-exp-tr="--proxy: İstekleri incelemek/loglamak için bir proxy üzerinden yönlendir (ör. Burp).">
+              </div>
+            </div>
+
+          </div>
+
+          <p class="edc-note" style="max-width:none;">
+            <span class="lang-en">Only test applications you own or are explicitly authorised to assess. High <code>--risk</code>/<code>--level</code> values send many aggressive requests and can modify data.</span><span class="lang-tr" style="display:none">Yalnızca sahibi olduğunuz veya değerlendirmeye açıkça yetkili olduğunuz uygulamaları test edin. Yüksek <code>--risk</code>/<code>--level</code> değerleri çok sayıda agresif istek gönderir ve veriyi değiştirebilir.</span>
+          </p>
+        </div>
+
+        <div class="edc-related">
+          <p style="color: #555; font-size: 0.82rem;" data-lang-tr="İlgili araçlar →">Related tools →</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 0.75rem;">
+            <a href="https://tagmachan.com/nmap-command-builder.tagox">Nmap Builder</a>
+            <a href="https://tagmachan.com/url-encoder.tagox">URL Encoder</a>
+            <a href="https://tagmachan.com/reverse-shell-generator.tagox">Reverse Shell Generator</a>
+            <a href="https://tagmachan.com/tools.tagox">~/tools</a>
+          </div>
+        </div>
+
+      </div>
+      <div class="container">
+        
+        
+      </div>
+    </section>
+
+    <style>
+      .edc-wrap { max-width: 1000px; margin: 0 auto; }
+
+      .edc-modes { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+      .edc-mode {
+        background: #0d1117; border: 1px solid #30363d; color: #8b949e;
+        border-radius: 999px; padding: 5px 16px; font-size: 0.8rem; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: all 0.15s;
+      }
+      .edc-mode:hover { border-color: #58a6ff; color: #c9d1d9; }
+      .edc-mode.active { background: rgba(56,189,248,0.15); border-color: #38bdf8; color: #38bdf8; }
+
+      .edc-optrow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+      .edc-optlabel { color: #8b949e; font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+      .edc-sep, .edc-format {
+        background: #0d1117; border: 1px solid #30363d; color: #e6edf3;
+        border-radius: 6px; padding: 6px 10px; font-family: 'Ubuntu Mono', monospace;
+        font-size: 0.82rem; outline: none; cursor: pointer;
+      }
+      .edc-sep:focus, .edc-format:focus { border-color: #38bdf8; }
+      .edc-check { color: #8b949e; font-size: 0.82rem; display: flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+      .edc-check input { accent-color: #38bdf8; cursor: pointer; }
+
+      .edc-io { display: flex; gap: 1.25rem; }
+      .edc-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+      .edc-out-head { display: flex; align-items: center; justify-content: space-between; }
+      .edc-label { color: #8b949e; font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+      .edc-input, .edc-output {
+        background: #0d1117; border: 1px solid #30363d; color: #e6edf3;
+        border-radius: 8px; padding: 12px 14px; min-height: 220px;
+        font-family: 'Ubuntu Mono', monospace; font-size: 0.86rem; line-height: 1.5;
+        resize: vertical; outline: none; width: 100%; transition: border-color 0.15s;
+        word-break: break-all;
+      }
+      .edc-input:focus { border-color: #38bdf8; }
+      .edc-output { background: #0b0e13; color: #7ee787; }
+      .edc-copy {
+        background: #0d1117; border: 1px solid #30363d; color: #8b949e;
+        border-radius: 6px; padding: 3px 12px; font-size: 0.72rem; font-weight: 600;
+        cursor: pointer; font-family: inherit; transition: all 0.15s;
+      }
+      .edc-copy:hover { border-color: #38bdf8; color: #38bdf8; }
+      .edc-error { color: #f87171; font-size: 0.82rem; margin-top: 0.9rem; }
+      .edc-note { color: #666; font-size: 0.8rem; line-height: 1.5; margin: 1rem 0 0; }
+      .edc-note em { color: #999; font-style: normal; font-weight: 600; }
+
+      .edc-related { max-width: 1000px; margin: 3rem auto 0; text-align: center; }
+      .edc-related a {
+        color: #a0a0a0; font-size: 0.82rem; text-decoration: none;
+        border: 1px solid #2a2a2a; border-radius: 6px; padding: 5px 14px; transition: all 0.2s;
+      }
+      .edc-related a:hover { border-color: #38bdf8; color: #38bdf8; }
+
+      @media (max-width: 640px) {
+        .edc-io { flex-direction: column; }
+      }
+    </style>
+
+    <style>
+      .cb-root { max-width: 1000px; margin: 0 auto; }
+      .cb-outbar { background: #0b0e13; border: 1px solid #30363d; border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.1rem; }
+      .cb-outbar-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+      .cb-outlabel { color: #8b949e; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+      .cb-output { color: #7ee787; font-family: 'Ubuntu Mono', monospace; font-size: 0.9rem; line-height: 1.55; word-break: break-all; white-space: pre-wrap; display: block; }
+      .cb-copy { background: #0d1117; border: 1px solid #30363d; color: #8b949e; border-radius: 6px; padding: 3px 12px; font-size: 0.72rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; flex-shrink: 0; }
+      .cb-copy:hover { border-color: #38bdf8; color: #38bdf8; }
+
+      .cb-explain { background: #0d1117; border: 1px solid #1e2530; border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 1.5rem; }
+      .cb-exp-title { color: #38bdf8; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; }
+      .cb-exp-empty { color: #666; font-size: 0.82rem; }
+      .cb-exp-item { display: flex; gap: 0.75rem; padding: 0.34rem 0; border-top: 1px solid #161b22; font-size: 0.84rem; line-height: 1.45; }
+      .cb-exp-item:nth-of-type(1) { border-top: none; }
+      .cb-exp-item code { color: #f0a868; font-family: 'Ubuntu Mono', monospace; font-size: 0.8rem; flex-shrink: 0; min-width: 130px; word-break: break-all; }
+      .cb-exp-item span { color: #a9b3bd; }
+
+      .cb-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+      .cb-group { background: #111; border: 1px solid #1e1e1e; border-radius: 10px; padding: 1.1rem 1.2rem; }
+      .cb-group h3 { color: #38bdf8; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 0.8rem; font-family: 'Ubuntu Mono', monospace; }
+      .cb-opt { display: flex; align-items: flex-start; gap: 0.5rem; color: #c9d1d9; font-size: 0.85rem; padding: 4px 0; cursor: pointer; }
+      .cb-opt input { accent-color: #38bdf8; cursor: pointer; width: 15px; height: 15px; margin-top: 2px; flex-shrink: 0; }
+      .cb-opt code { color: #8b949e; font-size: 0.78rem; font-family: 'Ubuntu Mono', monospace; }
+      .cb-field { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.55rem 0; }
+      .cb-field label { color: #8b949e; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+      .cb-field input, .cb-select { background: #0d1117; border: 1px solid #30363d; color: #e6edf3; border-radius: 6px; padding: 8px 10px; font-family: 'Ubuntu Mono', monospace; font-size: 0.84rem; outline: none; width: 100%; }
+      .cb-field input:focus, .cb-select:focus { border-color: #38bdf8; }
+
+      @media (max-width: 640px) {
+        .cb-exp-item { flex-direction: column; gap: 0.15rem; }
+        .cb-exp-item code { min-width: 0; }
+      }
+    </style>
+
+    <script>
+    /**
+     * Generic command builder — powers the Nmap and SQLMap builders.
+     * Each control declares how it contributes to the command via data attributes:
+     *   data-cb="check"   → emits its `value` (a full token) when checked
+     *   data-cb="select"  → emits the selected option's value ("" = nothing)
+     *   data-cb="text"    → if non-empty, emits data-flag + value (data-quote wraps in "")
+     * A single #cb-target field is placed at data-pos ("start"|"end") of the command.
+     *
+     * Every control also carries data-exp-en / data-exp-tr (on the input, or on the
+     * selected <option> for selects). Active controls are explained live in #cb-explain,
+     * in the current site language — so the command and its rationale stay in sync.
+     * Everything is assembled locally; nothing is sent anywhere.
+     */
+    (function () {
+      'use strict';
+      function isTR() { return document.body.classList.contains('lang-tr'); }
+
+      function textToken(el) {
+        var v = el.value.trim();
+        if (!v) return '';
+        if (el.getAttribute('data-quote')) v = '"' + v + '"';
+        return (el.getAttribute('data-flag') || '') + v;
+      }
+
+      function build(root) {
+        var base = root.querySelector('#cb-cmd').getAttribute('data-base');
+        var outputEl = root.querySelector('#cb-output');
+        var explainEl = root.querySelector('#cb-explain');
+        var target = root.querySelector('#cb-target');
+        var copyBtn = root.querySelector('.cb-copy');
+
+        function run() {
+          var tr = isTR();
+          var opts = [], explains = [], tgtToken = '';
+          var pos = target ? (target.getAttribute('data-pos') || 'end') : 'end';
+
+          Array.prototype.slice.call(root.querySelectorAll('[data-cb]')).forEach(function (el) {
+            var kind = el.getAttribute('data-cb'), tok = '', exp = '';
+            if (kind === 'check') {
+              if (!el.checked) return;
+              tok = el.value || '';
+              exp = el.getAttribute(tr ? 'data-exp-tr' : 'data-exp-en') || '';
+            } else if (kind === 'select') {
+              tok = el.value || '';
+              if (!tok) return;
+              var opt = el.options[el.selectedIndex];
+              exp = opt ? (opt.getAttribute(tr ? 'data-exp-tr' : 'data-exp-en') || '') : '';
+            } else if (kind === 'text') {
+              tok = textToken(el);
+              if (!tok) return;
+              exp = el.getAttribute(tr ? 'data-exp-tr' : 'data-exp-en') || '';
+            }
+            if (el === target) tgtToken = tok;
+            else if (tok) opts.push(tok);
+            if (exp) explains.push({ label: tok, exp: exp });
+          });
+
+          var parts = [base];
+          if (pos === 'start' && tgtToken) parts.push(tgtToken);
+          parts = parts.concat(opts);
+          if (pos === 'end' && tgtToken) parts.push(tgtToken);
+          outputEl.textContent = parts.join(' ');
+
+          if (explainEl) renderExplain(explains, tr);
+        }
+
+        function renderExplain(items, tr) {
+          explainEl.innerHTML = '';
+          var title = document.createElement('div');
+          title.className = 'cb-exp-title';
+          title.textContent = tr ? 'Bu komut ne yapıyor?' : 'What this command does';
+          explainEl.appendChild(title);
+
+          if (!items.length) {
+            var empty = document.createElement('div');
+            empty.className = 'cb-exp-empty';
+            empty.textContent = tr
+              ? 'Bir seçenek seçtiğinizde her bayrağın ne işe yaradığı burada açıklanır.'
+              : 'Pick options and each flag will be explained here.';
+            explainEl.appendChild(empty);
+            return;
+          }
+          items.forEach(function (it) {
+            var row = document.createElement('div');
+            row.className = 'cb-exp-item';
+            var code = document.createElement('code');
+            code.textContent = it.label;
+            var span = document.createElement('span');
+            span.textContent = it.exp;
+            row.appendChild(code);
+            row.appendChild(span);
+            explainEl.appendChild(row);
+          });
+        }
+
+        root.addEventListener('input', run);
+        root.addEventListener('change', run);
+        if (copyBtn) copyBtn.addEventListener('click', function () {
+          if (!outputEl.textContent) return;
+          navigator.clipboard.writeText(outputEl.textContent).then(function () {
+            var old = copyBtn.textContent;
+            copyBtn.textContent = isTR() ? 'Kopyalandı ✓' : 'Copied ✓';
+            setTimeout(function () { copyBtn.textContent = old; }, 1400);
+          });
+        });
+        var langCheckbox = document.getElementById('lang-toggle-checkbox');
+        if (langCheckbox) langCheckbox.addEventListener('change', run);
+        run();
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var root = document.querySelector('.cb-root');
+        if (root) build(root);
+      });
+    })();
+
+    </script>
+  </main>
+
+  <div class="sa-foot">
+    <span class="lang-en">A free, browser-local tool by</span><span class="lang-tr">Ücretsiz, tarayıcıda çalışan bir araç —</span>
+    <a href="https://tagmachan.com/sqlmap-command-builder.tagox" target="_blank" rel="noopener">tagmachan.com</a> ·
+    <span class="lang-en">nothing you type ever leaves this page.</span><span class="lang-tr">yazdığınız hiçbir şey bu sayfadan çıkmaz.</span>
+  </div>
+
+  <script>
+    // Minimal standalone EN/TR toggle mirroring the site's data-lang-tr contract.
+    (function () {
+      var cb = document.getElementById('lang-toggle-checkbox');
+      function apply(tr) {
+        document.body.classList.toggle('lang-tr', tr);
+        document.querySelectorAll('[data-lang-tr]').forEach(function (el) {
+          if (el.getAttribute('data-lang-en-orig') === null || el.getAttribute('data-lang-en-orig') === undefined) {
+            el.setAttribute('data-lang-en-orig', el.innerHTML);
+          }
+          el.innerHTML = tr ? el.getAttribute('data-lang-tr') : el.getAttribute('data-lang-en-orig');
+        });
+        document.querySelectorAll('[data-lang-tr-placeholder]').forEach(function (el) {
+          if (!el.getAttribute('data-lang-en-ph')) el.setAttribute('data-lang-en-ph', el.getAttribute('placeholder') || '');
+          el.setAttribute('placeholder', tr ? el.getAttribute('data-lang-tr-placeholder') : el.getAttribute('data-lang-en-ph'));
+        });
+      }
+      cb.addEventListener('change', function () { apply(cb.checked); });
+    })();
+  </script>
+</body>
+</html>
